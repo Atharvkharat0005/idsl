@@ -94,115 +94,89 @@
   <h2>📌 Python Code (copy, run in Jupyter or Colab)</h2>
 
   <pre><code id="codeBlock" class="language-python">
-# Data Visualization — Univariate, Bivariate, Multivariate (tips dataset example)
-# Requirements: pandas, numpy, matplotlib, seaborn, plotly (optional)
+# ---------------------------------------------
+# LAB ASSIGNMENT: Univariate, Bivariate, Multivariate Analysis
+# Using the Tips Dataset
+# ---------------------------------------------
 
 import pandas as pd
-import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-# (Optional) set aesthetics
-sns.set(style="whitegrid", palette="muted", context="notebook")
+# ---------------------------------------------
+# Step 1: Load Dataset
+# ---------------------------------------------
 
-# 1. Load dataset (replace path with your file or use seaborn sample dataset)
-# If using local file:
-# tips = pd.read_csv("/content/tips1.csv")
-# Or use seaborn example dataset:
-tips = sns.load_dataset('tips')   # fallback if local file not available
-
-# Quick peek
-print("Rows, Columns:", tips.shape)
+tips = pd.read_csv("https://raw.githubusercontent.com/mwaskom/seaborn-data/master/tips.csv")   # Use your correct path
+print("First 5 rows of dataset:")
 print(tips.head())
 
-# -----------------
-# UNIVARIATE EXAMPLES
-# -----------------
-# Histogram + KDE
-plt.figure(figsize=(8,4))
+# ---------------------------------------------
+# PART 1 — UNIVARIATE ANALYSIS
+# ---------------------------------------------
+print("\n--- UNIVARIATE ANALYSIS ---")
+
+# Histogram of Total Bill
+plt.figure(figsize=(7,5))
 sns.histplot(tips['total_bill'], kde=True)
-plt.title('Histogram of Total Bill')
-plt.xlabel('Total Bill')
+plt.title("Histogram of Total Bill")
+plt.xlabel("Total Bill")
+plt.ylabel("Frequency")
 plt.show()
 
-# Boxplot (detect outliers)
-plt.figure(figsize=(8,2))
+# Boxplot of Total Bill
+plt.figure(figsize=(7,5))
 sns.boxplot(x=tips['total_bill'])
-plt.title('Boxplot of Total Bill')
+plt.title("Boxplot of Total Bill")
+plt.xlabel("Total Bill")
 plt.show()
 
-# KDE plot
-plt.figure(figsize=(8,4))
-sns.kdeplot(tips['total_bill'], shade=True)
-plt.title('KDE of Total Bill')
-plt.show()
 
-# Bar plot for categorical frequency
-plt.figure(figsize=(6,4))
-sns.countplot(x='day', data=tips, order=['Thur','Fri','Sat','Sun'])
-plt.title('Count of Bills by Day')
-plt.show()
+# ---------------------------------------------
+# PART 2 — BIVARIATE ANALYSIS
+# ---------------------------------------------
+print("\n--- BIVARIATE ANALYSIS ---")
 
-# -----------------
-# BIVARIATE EXAMPLES
-# -----------------
-# Scatter plot (numeric vs numeric)
+# Scatter Plot: Total Bill vs Tip
 plt.figure(figsize=(7,5))
-sns.scatterplot(x='total_bill', y='tip', data=tips, hue='time')
-plt.title('Scatter: Total Bill vs Tip')
+sns.scatterplot(x='total_bill', y='tip', data=tips)
+plt.title("Total Bill vs Tip")
+plt.xlabel("Total Bill")
+plt.ylabel("Tip")
 plt.show()
 
-# Boxplot: distribution of total_bill by day
-plt.figure(figsize=(8,4))
-sns.boxplot(x='day', y='total_bill', data=tips, order=['Thur','Fri','Sat','Sun'])
-plt.title('Total Bill by Day')
-plt.show()
-
-# Regression plot (with linear fit)
+# Boxplot: Total Bill by Day
 plt.figure(figsize=(7,5))
-sns.regplot(x='total_bill', y='tip', data=tips, scatter_kws={'alpha':0.6})
-plt.title('Tip vs Total Bill (regression)')
+sns.boxplot(x='day', y='total_bill', data=tips)
+plt.title("Total Bill by Day")
+plt.xlabel("Day of Week")
+plt.ylabel("Total Bill")
 plt.show()
 
-# -----------------
-# MULTIVARIATE EXAMPLES
-# -----------------
-# Pairplot (pairwise relationships), color by sex
-sns.pairplot(tips, hue='sex', vars=['total_bill','tip','size'])
-plt.suptitle('Pairplot of selected variables', y=1.02)
+
+# ---------------------------------------------
+# PART 3 — MULTIVARIATE ANALYSIS
+# ---------------------------------------------
+print("\n--- MULTIVARIATE ANALYSIS ---")
+
+# Pair Plot with Hue (coloured by gender)
+sns.pairplot(tips, hue='sex')
 plt.show()
 
-# Correlation heatmap
-corr = tips.select_dtypes(include=[np.number]).corr()
-plt.figure(figsize=(6,4))
-sns.heatmap(corr, annot=True, cmap='coolwarm', fmt=".2f")
-plt.title('Correlation Heatmap')
+# Heatmap of Correlations
+plt.figure(figsize=(8,6))
+corr = tips.corr(numeric_only=True)   # avoid warning
+sns.heatmap(corr, annot=True, cmap='coolwarm')
+plt.title("Correlation Heatmap")
 plt.show()
 
-# FacetGrid example (bivariate plots separated by categorical vars)
-g = sns.FacetGrid(tips, col="time", row="sex", margin_titles=True)
-g.map(sns.scatterplot, "total_bill", "tip", alpha=0.7)
-g.add_legend()
+# Facet Grid (multiple scatter plots based on categories)
+g = sns.FacetGrid(tips, col="time", row="sex")
+g.map(sns.scatterplot, "total_bill", "tip")
 plt.show()
 
-# -----------------
-# TIME-SERIES NOTE (example approach)
-# -----------------
-# If you have transaction date/time, convert to datetime, then:
-# df['date'] = pd.to_datetime(df['date'])
-# df.set_index('date', inplace=True)
-# monthly = df['value'].resample('M').mean()
-# monthly.plot(title='Monthly trend')
-# plt.show()
+print("\nVisualization Complete!")
 
-# -----------------
-# Interactive option (Plotly)
-# -----------------
-# import plotly.express as px
-# fig = px.scatter(tips, x='total_bill', y='tip', color='sex', facet_col='day')
-# fig.show()
-
-# End of visualization examples
   </code></pre>
 
   <h2>📌 Outputs to Include in Lab Report</h2>
