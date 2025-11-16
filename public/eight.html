@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lab Assignment No. 8 - Data Preprocessing Techniques</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f8ff;
+    padding: 20px;
+}
+.container {
+    width: 90%;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0px 0px 15px #cbd7f0;
+}
+h2 {
+    text-align: center;
+    color: #1a237e;
+}
+button {
+    background: #1e88e5;
+    color: white;
+    padding: 10px 18px;
+    border: none;
+    font-size: 17px;
+    margin-top: 10px;
+    cursor: pointer;
+    border-radius: 6px;
+}
+button:hover {
+    background: #1565c0;
+}
+.section {
+    display: none;
+    background: #eef3ff;
+    padding: 15px;
+    border-left: 4px solid #1e88e5;
+    margin-top: 10px;
+    border-radius: 6px;
+}
+code {
+    background: #e8eaf6;
+    padding: 5px;
+    display: block;
+    border-radius: 5px;
+    white-space: pre-wrap;
+}
+</style>
+
+<script>
+function toggle(id){
+    var sec = document.getElementById(id);
+    sec.style.display = sec.style.display === "block" ? "none" : "block";
+}
+</script>
+</head>
+
+<body>
+<div class="container">
+
+<h2>Lab Assignment No. 8<br>Data Preprocessing Techniques</h2>
+
+<!-- Title -->
+<button onclick="toggle('title')">Title</button>
+<div id="title" class="section">
+<p><b>To understand and apply data preprocessing techniques such as categorical encoding, feature scaling, and binning/discretization using a real-world dataset.</b></p>
+<p>Dataset: Adult Income Dataset (UCI ML Repository)</p>
+</div>
+
+<!-- Objective -->
+<button onclick="toggle('objective')">Objective</button>
+<div id="objective" class="section">
+<ul>
+<li>To learn and implement categorical encoding, feature scaling, and binning.</li>
+<li>To apply preprocessing to a real-world dataset for modeling readiness.</li>
+</ul>
+</div>
+
+<!-- Tools -->
+<button onclick="toggle('tools')">Tools & Technologies</button>
+<div id="tools" class="section">
+<ul>
+<li>Python 3.x</li>
+<li>Libraries: Pandas, Numpy, Scikit-learn, Matplotlib, Seaborn</li>
+<li>Jupyter Notebook or any Python IDE</li>
+</ul>
+</div>
+
+<!-- Theory -->
+<button onclick="toggle('theory')">Theory</button>
+<div id="theory" class="section">
+
+<h3>1. Categorical Encoding</h3>
+<p>Machine learning models require numerical input. Categorical data must be converted.</p>
+<ul>
+<li><b>Label Encoding:</b> Converts categories into numeric labels.</li>
+<li><b>One-Hot Encoding:</b> Creates binary columns for each category.</li>
+</ul>
+
+<h3>2. Feature Scaling</h3>
+<p>Different features may have different ranges. Scaling normalizes the values.</p>
+<ul>
+<li><b>Min-Max Scaling:</b> Converts values to range [0, 1].</li>
+<li><b>Standardization (Z-score):</b> Mean = 0, Std = 1.</li>
+</ul>
+
+<h3>3. Binning / Discretization</h3>
+<p>Transforms continuous values into intervals.</p>
+<ul>
+<li>Equal-width binning</li>
+<li>Equal-frequency binning</li>
+</ul>
+
+</div>
+
+<!-- Algorithm -->
+<button onclick="toggle('algorithm')">Algorithm</button>
+<div id="algorithm" class="section">
+<ol>
+<li>Import necessary Python libraries.</li>
+<li>Load Adult dataset from UCI Repository.</li>
+<li>Handle missing values.</li>
+<li>Apply Label Encoding and One-Hot Encoding.</li>
+<li>Perform feature scaling.</li>
+<li>Apply binning/discretization.</li>
+<li>Visualize distributions using plots.</li>
+</ol>
+</div>
+
+<!-- Python Code -->
+<button onclick="toggle('code')">Python Code</button>
+<div id="code" class="section">
+<code>
+import pandas as pd
+import numpy as np
+from sklearn.preprocessing import LabelEncoder, OneHotEncoder, StandardScaler, MinMaxScaler, KBinsDiscretizer
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Load column names
+column_names = ['age','workclass','fnlwgt','education','education-num','marital-status',
+                'occupation','relationship','race','sex','capital-gain','capital-loss',
+                'hours-per-week','native-country','income']
+
+# Load dataset
+df = pd.read_csv('https://archive.ics.uci.edu/ml/machine-learning-databases/adult/adult.data',
+                 header=None, names=column_names, na_values=' ?')
+
+df.head()
+
+# Check missing values
+print(df.isnull().sum())
+
+# Drop rows with missing data
+df.dropna(inplace=True)
+df.reset_index(drop=True, inplace=True)
+
+# Label Encoding (Binary columns)
+le = LabelEncoder()
+df['income'] = le.fit_transform(df['income'])
+df['sex'] = le.fit_transform(df['sex'])
+
+# One-Hot Encoding for multiple categorical columns
+df = pd.get_dummies(df, columns=['workclass','education','marital-status',
+                                 'occupation','relationship','race','native-country'],
+                    drop_first=True)
+
+# Standard Scaling
+scaler = StandardScaler()
+df[['age', 'hours-per-week']] = scaler.fit_transform(df[['age', 'hours-per-week']])
+
+# Min-Max Scaling
+minmax = MinMaxScaler()
+df[['capital-gain', 'capital-loss']] = minmax.fit_transform(df[['capital-gain', 'capital-loss']])
+
+# Binning
+kb = KBinsDiscretizer(n_bins=4, encode='ordinal', strategy='uniform')
+df['age_binned'] = kb.fit_transform(df[['age']])
+
+# Plot age bins vs income
+sns.countplot(data=df, x='age_binned', hue='income')
+plt.title("Income Distribution Across Age Bins")
+plt.show()
+</code>
+</div>
+
+<!-- Result -->
+<button onclick="toggle('result')">Result / Conclusion</button>
+<div id="result" class="section">
+<p>Data preprocessing is essential for improving model performance. Techniques like encoding, scaling, and binning ensure the data is clean, structured, and ready for machine learning. These steps remove bias caused by inconsistent scales and help algorithms interpret categorical variables correctly.</p>
+</div>
+
+<!-- Viva Questions -->
+<button onclick="toggle('viva')">Viva Questions & Answers</button>
+<div id="viva" class="section">
+
+<ol>
+<li><b>Q:</b> What is data preprocessing?<br>
+<b>A:</b> It is the process of cleaning, transforming, and preparing raw data to make it suitable for analysis or modeling.</li>
+
+<li><b>Q:</b> Difference between label encoding and one-hot encoding?<br>
+<b>A:</b> Label encoding assigns numeric values; one-hot creates binary columns for each category.</li>
+
+<li><b>Q:</b> When to prefer one-hot encoding?<br>
+<b>A:</b> When categories are non-ordinal and should not imply hierarchy.</li>
+
+<li><b>Q:</b> What is feature scaling?<br>
+<b>A:</b> Rescaling features so they have similar ranges to prevent bias in ML models.</li>
+
+<li><b>Q:</b> Min-Max vs Standardization?<br>
+<b>A:</b> Min-Max → [0,1] scaling; Standardization → mean 0, std 1.</li>
+
+<li><b>Q:</b> What is binning?<br>
+<b>A:</b> Converting continuous values into discrete intervals.</li>
+
+<li><b>Q:</b> Example of discretization usefulness?<br>
+<b>A:</b> Age groups in demographic analysis (e.g., child, adult, senior).</li>
+
+<li><b>Q:</b> Effect of improper encoding?<br>
+<b>A:</b> Models may misinterpret categories or produce incorrect predictions.</li>
+
+<li><b>Q:</b> Can feature scaling be applied to categorical data?<br>
+<b>A:</b> No, scaling is only for numerical features.</li>
+
+<li><b>Q:</b> What happens if ML is applied without preprocessing?<br>
+<b>A:</b> Poor accuracy, biased predictions, and unstable model performance.</li>
+</ol>
+
+</div>
+
+</div>
+</body>
+</html>

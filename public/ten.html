@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lab Assignment No. 10 — Logistic Regression & k-NN</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css">
+  <style>
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;max-width:1100px;margin:28px auto;padding:18px;background:#f7f9fc}
+    header{display:flex;align-items:center;gap:12px}
+    h1{font-size:22px;margin:0;color:#0f172a}
+    .controls{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+    button{background:#2563eb;border:none;color:#fff;padding:8px 12px;border-radius:8px;cursor:pointer}
+    button.ghost{background:#111827;color:#fff;opacity:0.9}
+    pre{border-radius:8px;padding:16px;overflow:auto;background:#ffffff;border:1px solid #e6eef6}
+    .note{margin-top:10px;color:#374151}
+    h2{margin-top:28px;color:#0b1220}
+    .section{margin-top:18px;padding:16px;border-radius:10px;background:#ffffff;box-shadow:0 1px 6px rgba(16,24,40,0.06)}
+    table{border-collapse:collapse;width:100%;margin-top:10px}
+    th,td{border:1px solid #e6eef6;padding:8px;text-align:left}
+    th{background:#f3f4f6}
+    code.inline{background:#f3f4f6;padding:2px 6px;border-radius:6px;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Segoe UI Mono", monospace}
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Lab Assignment No. 10 — Classification using Logistic Regression & k-NN</h1>
+  </header>
+
+  <div class="controls">
+    <button id="copyBtn" onclick="copyCode()">Copy code</button>
+    <button id="downloadBtn" onclick="downloadCode()">Download .py</button>
+    <button id="openRawBtn" class="ghost" onclick="openRaw()">Open raw</button>
+  </div>
+
+  <p class="note">Tip: Save this HTML file locally. Use the buttons to copy the Python script, download it as <code class="inline">lab10_classification.py</code>, or open the raw code in a new tab.</p>
+
+  <div class="section">
+    <h2>Title</h2>
+    <p><strong>Classification using Logistic Regression and k-Nearest Neighbors (k-NN)</strong></p>
+
+    <h2>Objective</h2>
+    <p>To implement Logistic Regression and k-NN algorithms to classify data and evaluate performance using confusion matrix, accuracy, and precision.</p>
+
+    <h2>Problem Statement</h2>
+    <p>Develop classification models (Logistic Regression, k-NN) to predict whether a person purchases a product based on features such as <code class="inline">Age</code> and <code class="inline">EstimatedSalary</code>, then evaluate model performance.</p>
+
+    <h2>Tools & Technologies Required</h2>
+    <ul>
+      <li>Python 3.x</li>
+      <li>Jupyter Notebook</li>
+      <li>Libraries: pandas, numpy, matplotlib, seaborn, scikit-learn</li>
+      <li>Dataset: Social Network Ads (download from Kaggle: <a href="https://www.kaggle.com/datasets/rakeshrau/social-network-ads" target="_blank">link</a>)</li>
+    </ul>
+
+    <h2>Theory (Short)</h2>
+    <ul>
+      <li><b>Logistic Regression:</b> Models probability of a binary outcome using the logistic/sigmoid function.</li>
+      <li><b>k-NN:</b> Instance-based classifier that assigns the majority class among k nearest neighbors (distance-based).</li>
+      <li><b>Feature scaling:</b> Important for distance-based methods (k-NN); StandardScaler/MinMaxScaler commonly used.</li>
+    </ul>
+
+    <h2>Procedure / Steps</h2>
+    <ol>
+      <li>Import Required Libraries</li>
+      <li>Load and Explore Dataset</li>
+      <li>Data Preprocessing (select features, handle missing values, scale)</li>
+      <li>Train-test split</li>
+      <li>Train Logistic Regression and k-NN models</li>
+      <li>Evaluate both models using confusion matrix, accuracy, precision</li>
+      <li>Visualize decision boundaries (code provided; not embedded)</li>
+    </ol>
+  </div>
+
+  <div class="section">
+    <h2>Python Code (run in Jupyter Notebook)</h2>
+
+    <pre><code id="codeBlock" class="language-python">
+# Lab Assignment No.10 — Logistic Regression and k-NN Classification
+# Requirements: pandas, numpy, matplotlib, seaborn, scikit-learn
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, classification_report
+
+sns.set(style="whitegrid")
+
+# ----------------------------
+# Step 1 — Load Dataset
+# ----------------------------
+# Download the 'Social_Network_Ads.csv' from Kaggle and set the correct path.
+# Expected columns: ['User ID','Gender','Age','EstimatedSalary','Purchased']
+df = pd.read_csv("Social_Network_Ads.csv")   # <-- replace with your local path if needed
+print("Dataset shape:", df.shape)
+print(df.head())
+
+# ----------------------------
+# Step 2 — Select features & target
+# ----------------------------
+# Using only Age and EstimatedSalary for 2D visualization of decision boundaries
+X = df[['Age', 'EstimatedSalary']].values
+y = df['Purchased'].values
+
+# ----------------------------
+# Step 3 — Train-test split
+# ----------------------------
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42, stratify=y
+)
+
+# ----------------------------
+# Step 4 — Feature scaling
+# ----------------------------
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled  = scaler.transform(X_test)
+
+# ----------------------------
+# Step 5 — Logistic Regression
+# ----------------------------
+logreg = LogisticRegression(random_state=42, max_iter=1000)
+logreg.fit(X_train_scaled, y_train)
+y_pred_log = logreg.predict(X_test_scaled)
+
+# ----------------------------
+# Step 6 — k-NN (k = 5)
+# ----------------------------
+knn = KNeighborsClassifier(n_neighbors=5)
+knn.fit(X_train_scaled, y_train)
+y_pred_knn = knn.predict(X_test_scaled)
+
+# ----------------------------
+# Step 7 — Evaluation helper
+# ----------------------------
+def evaluate_model(y_true, y_pred, name):
+    print(f"=== {name} ===")
+    acc = accuracy_score(y_true, y_pred)
+    prec = precision_score(y_true, y_pred, zero_division=0)
+    cm = confusion_matrix(y_true, y_pred)
+    print("Accuracy:", round(acc, 4))
+    print("Precision:", round(prec, 4))
+    print("Confusion Matrix:\\n", cm)
+    print("Classification Report:\\n", classification_report(y_true, y_pred, zero_division=0))
+
+# Evaluate Logistic Regression
+evaluate_model(y_test, y_pred_log, "Logistic Regression")
+
+# Evaluate k-NN
+evaluate_model(y_test, y_pred_knn, "k-NN (k=5)")
+
+# ----------------------------
+# Step 8 — Decision boundary plotting (2 features)
+# ----------------------------
+# The code below generates decision boundary plots for a trained model.
+# (Plots are generated in your notebook; no images are embedded in this HTML.)
+
+def plot_decision_boundary(model, X_scaled, y, title="Decision Boundary"):
+    # X_scaled assumed to be scaled (2 features)
+    x_min, x_max = X_scaled[:, 0].min() - 1, X_scaled[:, 0].max() + 1
+    y_min, y_max = X_scaled[:, 1].min() - 1, X_scaled[:, 1].max() + 1
+    xx, yy = np.meshgrid(np.arange(x_min, x_max, 0.02),
+                         np.arange(y_min, y_max, 0.02))
+    grid = np.c_[xx.ravel(), yy.ravel()]
+    Z = model.predict(grid)
+    Z = Z.reshape(xx.shape)
+
+    plt.figure(figsize=(8,6))
+    plt.contourf(xx, yy, Z, alpha=0.3, cmap='coolwarm')
+    plt.scatter(X_scaled[:, 0], X_scaled[:, 1], c=y, edgecolor='k', cmap='coolwarm', s=40)
+    plt.title(title)
+    plt.xlabel("Age (scaled)")
+    plt.ylabel("Estimated Salary (scaled)")
+    plt.show()
+
+# Example usage (call these in your notebook to visualize):
+# plot_decision_boundary(logreg, X_train_scaled, y_train, "Logistic Regression Decision Boundary (Train)")
+# plot_decision_boundary(knn, X_train_scaled, y_train, "k-NN Decision Boundary (Train)")
+
+# ----------------------------
+# Optional: Hyperparameter tuning for k-NN
+# ----------------------------
+# from sklearn.model_selection import GridSearchCV
+# param_grid = {'n_neighbors': list(range(1,21))}
+# grid = GridSearchCV(KNeighborsClassifier(), param_grid, cv=5, scoring='accuracy')
+# grid.fit(X_train_scaled, y_train)
+# print("Best k:", grid.best_params_, "Best score:", grid.best_score_)
+
+# End of script
+    </code></pre>
+
+    <h2>Expected Output</h2>
+    <ul>
+      <li>Confusion matrix for each model</li>
+      <li>Accuracy and precision scores</li>
+      <li>Classification reports (precision, recall, f1-score)</li>
+      <li>Decision boundary plots (generated when running plotting code)</li>
+    </ul>
+
+    <h2>Conclusion</h2>
+    <p>Both Logistic Regression and k-NN can effectively classify purchase behavior when features are informative. Logistic Regression is parametric and interpretable, while k-NN is non-parametric and sensitive to feature scaling and the choice of k. Evaluate with cross-validation and tune hyperparameters for best performance.</p>
+  </div>
+
+  <div class="section">
+    <h2>Viva Questions & Answers</h2>
+    <ol>
+      <li>
+        <strong>Q:</strong> What is the main difference between Logistic Regression and Linear Regression?<br>
+        <strong>A:</strong> Logistic Regression predicts class probabilities using the logistic (sigmoid) function for classification tasks. Linear Regression predicts continuous targets via a linear function.
+      </li><br>
+
+      <li>
+        <strong>Q:</strong> How does k-NN work and what does ‘k’ represent?<br>
+        <strong>A:</strong> k-NN classifies a sample by finding the k nearest training samples (according to a distance metric, e.g., Euclidean) and assigning the majority class among them. 'k' is the number of neighbors considered.
+      </li><br>
+
+      <li>
+        <strong>Q:</strong> Why is feature scaling important for k-NN?<br>
+        <strong>A:</strong> k-NN relies on distance; features with larger scales would dominate distance calculations. Scaling (StandardScaler/MinMaxScaler) ensures features contribute proportionally.
+      </li><br>
+
+      <li>
+        <strong>Q:</strong> What is the purpose of a confusion matrix?<br>
+        <strong>A:</strong> It summarizes classification results by showing counts of true positives, true negatives, false positives and false negatives — useful for computing accuracy, precision, recall, etc.
+      </li><br>
+
+      <li>
+        <strong>Q:</strong> How do accuracy and precision differ?<br>
+        <strong>A:</strong> Accuracy = (TP + TN) / Total; it measures overall correctness. Precision = TP / (TP + FP); it measures correctness among positive predictions (how many predicted positives are actually positive).
+      </li>
+    </ol>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+
+  <script>
+    const codeEl = document.getElementById('codeBlock');
+
+    function copyCode(){
+      const text = codeEl.innerText;
+      navigator.clipboard.writeText(text).then(()=>{
+        const btn = document.getElementById('copyBtn');
+        const original = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(()=> btn.textContent = original, 1400);
+      }).catch(err=>{
+        alert('Copy failed. You can select the code and press Ctrl/Cmd+C.');
+      });
+    }
+
+    function downloadCode(){
+      const text = codeEl.innerText;
+      const blob = new Blob([text], {type: 'text/x-python'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'lab10_classification.py';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function openRaw(){
+      const text = codeEl.innerText;
+      const w = window.open('', '_blank');
+      w.document.open();
+      w.document.write('<pre>' + escapeHtml(text) + '</pre>');
+      w.document.close();
+    }
+
+    function escapeHtml(unsafe) {
+      return unsafe.replace(/[&<>"']/g, function(m) {
+        return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#039;"})[m];
+      });
+    }
+  </script>
+
+</body>
+</html>

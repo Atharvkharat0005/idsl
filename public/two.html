@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EDA & Data Preprocessing — Titanic Dataset</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css">
+  <style>
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;max-width:1100px;margin:28px auto;padding:18px}
+    header{display:flex;align-items:center;gap:12px}
+    h1{font-size:22px;margin:0}
+    .controls{margin-top:12px;display:flex;gap:8px}
+    button{background:#2563eb;border:none;color:#fff;padding:8px 12px;border-radius:8px;cursor:pointer}
+    button.ghost{background:#111827;color:#fff;opacity:0.9}
+    pre{border-radius:8px;padding:16px;overflow:auto}
+    .note{margin-top:10px;color:#374151}
+    h2{margin-top:32px;}
+    table{border-collapse:collapse;width:100%;margin-top:10px}
+    th,td{border:1px solid #ccc;padding:8px;text-align:left}
+    th{background:#f3f4f6}
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Exploratory Data Analysis & Data Preprocessing — Titanic Dataset</h1>
+</header>
+
+<div class="controls">
+  <button id="copyBtn" onclick="copyCode()">Copy code</button>
+  <button id="downloadBtn" onclick="downloadCode()">Download .py</button>
+  <button id="openRawBtn" class="ghost" onclick="openRaw()">Open raw</button>
+</div>
+
+<p class="note">Tip: Save this HTML file locally and open anytime. Use buttons above to copy or download the Python code.</p>
+
+<h2>📌 Problem Statement</h2>
+<p>
+Perform Exploratory Data Analysis (EDA) and apply data preprocessing techniques on the Titanic dataset including:
+</p>
+<ul>
+  <li>Handling missing data</li>
+  <li>Detecting & treating outliers</li>
+  <li>Feature scaling</li>
+  <li>Encoding categorical variables</li>
+</ul>
+
+<h2>📌 Tools Required</h2>
+<ul>
+  <li>Python 3.x</li>
+  <li>Jupyter Notebook</li>
+  <li>pandas, numpy, matplotlib, seaborn, sklearn</li>
+</ul>
+
+<h2>📌 Dataset Description</h2>
+
+<table>
+  <tr><th>Column Name</th><th>Description</th></tr>
+  <tr><td>PassengerId</td><td>Unique identifier for each passenger</td></tr>
+  <tr><td>Survived</td><td>Survival (0 = No, 1 = Yes)</td></tr>
+  <tr><td>Pclass</td><td>Ticket class</td></tr>
+  <tr><td>Name</td><td>Passenger name</td></tr>
+  <tr><td>Sex</td><td>Gender</td></tr>
+  <tr><td>Age</td><td>Age in years</td></tr>
+  <tr><td>SibSp</td><td>Number of siblings/spouses aboard</td></tr>
+  <tr><td>Parch</td><td>Number of parents/children aboard</td></tr>
+  <tr><td>Ticket</td><td>Ticket number</td></tr>
+  <tr><td>Fare</td><td>Fare paid</td></tr>
+  <tr><td>Cabin</td><td>Cabin number</td></tr>
+  <tr><td>Embarked</td><td>Port of embarkation</td></tr>
+</table>
+
+<h2>📌 Procedure / Algorithm Steps</h2>
+<ol>
+  <li>Import necessary Python libraries.</li>
+  <li>Load the Titanic dataset.</li>
+  <li>Display first rows and structure.</li>
+  <li>Handle missing values using mean/median/mode.</li>
+  <li>Detect & treat outliers using IQR method.</li>
+  <li>Apply feature scaling (Standardization).</li>
+  <li>Encode categorical variables using one-hot encoding.</li>
+  <li>Display final cleaned dataset.</li>
+</ol>
+
+<h2>📌 Python Code (Fully Commented)</h2>
+
+<pre><code id="codeBlock" class="language-python">
+# --------------------------------------------------
+# STEP 1 — Import Required Libraries
+# --------------------------------------------------
+import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import StandardScaler
+
+# --------------------------------------------------
+# STEP 2 — Load Dataset
+# --------------------------------------------------
+df = pd.read_csv("train.csv")
+print("Dataset Loaded Successfully\n")
+
+# --------------------------------------------------
+# STEP 3 — Display Basic Structure
+# --------------------------------------------------
+print(df.head())
+print("\nDataset Info:")
+print(df.info())
+
+# --------------------------------------------------
+# STEP 4 — Handling Missing Values
+# --------------------------------------------------
+print("\nMissing Values Before Cleaning:")
+print(df.isnull().sum())
+
+df["Age"].fillna(df["Age"].median(), inplace=True)
+df["Embarked"].fillna(df["Embarked"].mode()[0], inplace=True)
+df.drop(columns=["Cabin"], inplace=True)
+
+print("\nMissing Values After Cleaning:")
+print(df.isnull().sum())
+
+# --------------------------------------------------
+# STEP 5 — Outlier Detection & Treatment (IQR Method)
+# --------------------------------------------------
+def cap_outliers(col):
+    Q1 = col.quantile(0.25)
+    Q3 = col.quantile(0.75)
+    IQR = Q3 - Q1
+    lower = Q1 - 1.5 * IQR
+    upper = Q3 + 1.5 * IQR
+    return np.clip(col, lower, upper)
+
+df["Age"] = cap_outliers(df["Age"])
+df["Fare"] = cap_outliers(df["Fare"])
+
+# --------------------------------------------------
+# STEP 6 — Feature Scaling (Standardization)
+# --------------------------------------------------
+scaler = StandardScaler()
+df[["Age", "Fare"]] = scaler.fit_transform(df[["Age", "Fare"]])
+
+# --------------------------------------------------
+# STEP 7 — Encode Categorical Variables
+# --------------------------------------------------
+df = pd.get_dummies(df, columns=["Sex", "Embarked"], drop_first=True)
+
+print("\nEncoded Columns Added Successfully.")
+
+# --------------------------------------------------
+# STEP 8 — Display Final DataFrame
+# --------------------------------------------------
+print("\nFinal Cleaned Dataset:")
+print(df.head())
+
+print("\nEDA & Preprocessing Completed Successfully.")
+</code></pre>
+
+<h2>📌 Outputs to Include in Lab Report</h2>
+<ul>
+  <li><b>df.head()</b> before and after cleaning</li>
+  <li>Missing values table (before and after)</li>
+  <li>Boxplots of Age and Fare (before outlier treatment)</li>
+  <li>Scaled values of Age & Fare</li>
+  <li>Encoded dataset preview</li>
+</ul>
+
+<h2>📌 Results / Observations</h2>
+<ul>
+  <li>Missing values in Age and Embarked handled successfully.</li>
+  <li>Cabin removed due to high missing percentage.</li>
+  <li>Fare outliers capped using IQR method.</li>
+  <li>Age & Fare scaled using StandardScaler.</li>
+  <li>Sex & Embarked encoded using one-hot encoding.</li>
+</ul>
+
+<h2>📌 Viva Questions & Answers</h2>
+<ol>
+  <li><b>What is EDA and why is it important?</b><br>
+      EDA helps understand the dataset’s structure, patterns, distribution, and anomalies before modeling.</li>
+  <br>
+
+  <li><b>Why is median preferred over mean for Age?</b><br>
+      Median is not affected by extreme outliers, giving a more robust central value.</li>
+  <br>
+
+  <li><b>Explain IQR method.</b><br>
+      IQR = Q3 – Q1. Values outside 1.5 × IQR from Q1 or Q3 are treated as outliers.</li>
+  <br>
+
+  <li><b>Difference between standardization and normalization?</b><br>
+      Standardization → converts data to mean 0, std 1. <br>
+      Normalization → scales values between 0 and 1.</li>
+  <br>
+
+  <li><b>Why use one-hot encoding?</b><br>
+      Converts categorical strings into binary variables, enabling ML algorithms to process them.</li>
+  <br>
+
+  <li><b>What happens if features are not scaled?</b><br>
+      Models like SVM, KNN, Logistic Regression, and Gradient Descent perform poorly or converge slowly.</li>
+  <br>
+
+  <li><b>When should we use label encoding?</b><br>
+      Only when categories have a natural order (ordinal data).</li>
+</ol>
+
+<h2>📌 Conclusion</h2>
+<p>
+Successfully performed EDA and data preprocessing on the Titanic dataset using Python. Missing values were cleaned, outliers treated using IQR, features scaled, and categorical variables encoded properly.
+</p>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+
+<script>
+const codeEl = document.getElementById('codeBlock');
+
+function copyCode(){
+  const text = codeEl.innerText;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn = document.getElementById('copyBtn');
+    const original = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(()=> btn.textContent = original, 1500);
+  });
+}
+
+function downloadCode(){
+  const text = codeEl.innerText;
+  const blob = new Blob([text], {type: 'text/x-python'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'titanic_eda_preprocessing.py';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function openRaw(){
+  const text = codeEl.innerText;
+  const w = window.open();
+  w.document.open();
+  w.document.write('<pre>' + escapeHtml(text) + '</pre>');
+  w.document.close();
+}
+
+function escapeHtml(unsafe) {
+  return unsafe.replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#039;'})[m]);
+}
+</script>
+
+</body>
+</html>

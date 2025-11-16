@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Statistical Analysis — Titanic Dataset</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css">
+
+  <style>
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;max-width:1100px;margin:28px auto;padding:18px}
+    header{display:flex;align-items:center;gap:12px}
+    h1{font-size:22px;margin:0}
+    .controls{margin-top:12px;display:flex;gap:8px}
+    button{background:#2563eb;border:none;color:#fff;padding:8px 12px;border-radius:8px;cursor:pointer}
+    button.ghost{background:#111827;color:#fff;opacity:0.9}
+    pre{border-radius:8px;padding:16px;overflow:auto}
+    .note{margin-top:10px;color:#374151}
+    h2{margin-top:32px;}
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Statistical Analysis of Data — Titanic Dataset</h1>
+</header>
+
+<div class="controls">
+  <button id="copyBtn" onclick="copyCode()">Copy code</button>
+  <button id="downloadBtn" onclick="downloadCode()">Download .py</button>
+  <button id="openRawBtn" class="ghost" onclick="openRaw()">Open raw</button>
+</div>
+
+<p class="note">Tip: Save this HTML file locally to reuse it. You can also download the Python script with one click.</p>
+
+<!-- ================= DESCRIPTION ================= -->
+
+<h2>📌 Experiment No. 3 — Aim</h2>
+<p>
+To perform statistical analysis using Python by computing measures of central tendency, dispersion, correlation 
+and demonstrating Simpson’s Paradox on the Titanic dataset using visualizations.
+</p>
+
+<h2>📌 Objectives</h2>
+<ul>
+  <li>Compute mean, median and mode.</li>
+  <li>Find range, quartiles, variance, standard deviation and IQR.</li>
+  <li>Calculate Pearson correlation.</li>
+  <li>Demonstrate Simpson’s Paradox using grouped data.</li>
+  <li>Visualize results using Python libraries.</li>
+</ul>
+
+<h2>📌 Software & Tools Required</h2>
+<ul>
+  <li>Python 3.x</li>
+  <li>Jupyter Notebook / Google Colab / VS Code</li>
+  <li>Pandas, NumPy, Matplotlib, Seaborn</li>
+</ul>
+
+<h2>📌 Theory</h2>
+<ul>
+  <li><b>Central Tendency:</b> Mean, Median, Mode</li>
+  <li><b>Dispersion:</b> Range, Variance, Standard Deviation, Quartiles, IQR</li>
+  <li><b>Correlation:</b> Strength & direction between numerical variables</li>
+  <li><b>Simpson’s Paradox:</b> A trend appears in groups but reverses when combined</li>
+</ul>
+
+<!-- ================= PYTHON CODE ================= -->
+
+<h2>📌 Python Code</h2>
+
+<pre><code id="codeBlock" class="language-python">
+# Importing Libraries
+import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Load Titanic dataset
+titanic = sns.load_dataset('titanic')
+
+# Basic exploration
+print("Shape:", titanic.shape)
+print("Columns:", titanic.columns)
+print(titanic.dtypes)
+print(titanic.head())
+
+# ---------------------------
+# CENTRAL TENDENCY
+# ---------------------------
+print("Age Mean:", titanic['age'].mean())
+print("Age Median:", titanic['age'].median())
+print("Age Mode:", titanic['age'].mode().values)
+
+print("Fare Mean:", titanic['fare'].mean())
+print("Fare Median:", titanic['fare'].median())
+print("Fare Mode:", titanic['fare'].mode().values)
+
+# ---------------------------
+# DISPERSION
+# ---------------------------
+
+# Range
+print("Age Range:", titanic['age'].max() - titanic['age'].min())
+print("Fare Range:", titanic['fare'].max() - titanic['fare'].min())
+
+# Summary
+print(titanic[['age','fare']].describe())
+
+# Variance & Std Dev
+print("Age Variance:", titanic['age'].var())
+print("Fare Variance:", titanic['fare'].var())
+print("Age Std Dev:", titanic['age'].std())
+print("Fare Std Dev:", titanic['fare'].std())
+
+# IQR
+iqr_age = titanic['age'].quantile(0.75) - titanic['age'].quantile(0.25)
+iqr_fare = titanic['fare'].quantile(0.75) - titanic['fare'].quantile(0.25)
+
+print("Age IQR:", iqr_age)
+print("Fare IQR:", iqr_fare)
+
+# ---------------------------
+# CORRELATION
+# ---------------------------
+print(titanic[['age','fare']].corr())
+
+# ---------------------------
+# SIMPSON'S PARADOX
+# ---------------------------
+print("Overall survival rate:", titanic['survived'].mean())
+print(titanic.groupby('sex')['survived'].mean())
+print(titanic.groupby(['pclass','sex'])['survived'].mean())
+
+# ---------------------------
+# VISUALIZATION
+# ---------------------------
+
+sns.barplot(x='sex', y='survived', data=titanic)
+plt.title("Survival Rate by Gender")
+plt.show()
+
+sns.catplot(x='pclass', y='survived', hue='sex', kind='bar', data=titanic)
+plt.title("Survival by Class and Gender")
+plt.show()
+</code></pre>
+
+<!-- ================= VIVA QUESTIONS WITH ANSWERS ================= -->
+
+<h2>📌 Viva Questions & Answers</h2>
+
+<ol>
+  <li>
+    <b>What is central tendency? Name its measures.</b><br>
+    Central tendency identifies the center of a dataset. Its measures are Mean, Median and Mode.
+  </li><br>
+
+  <li>
+    <b>What is dispersion?</b><br>
+    Dispersion measures how spread out the data is. It includes Range, Variance, Standard Deviation, Quartiles and IQR.
+  </li><br>
+
+  <li>
+    <b>Define correlation. Which method was used?</b><br>
+    Correlation measures the strength and direction of a relationship between two numerical variables.<br>
+    We used the <b>Pearson correlation</b> method.
+  </li><br>
+
+  <li>
+    <b>What is Simpson's Paradox?</b><br>
+    It occurs when a trend appears in separate groups but disappears or reverses when the groups are combined.
+  </li><br>
+
+  <li>
+    <b>How were missing values handled?</b><br>
+    The Titanic dataset from seaborn already handles missing values internally, but normally Age can be filled using median and Embarked using mode.
+  </li><br>
+
+  <li>
+    <b>How did you compute the IQR in Python?</b><br>
+    Using: <code>Q3 - Q1</code><br>
+    Example:<br>
+    <code>iqr_age = age.quantile(0.75) - age.quantile(0.25)</code>
+  </li>
+</ol>
+
+<!-- ================= JS FOR BUTTONS ================= -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+
+<script>
+  const codeEl = document.getElementById('codeBlock');
+
+  function copyCode(){
+    const text = codeEl.innerText;
+    navigator.clipboard.writeText(text).then(()=>{
+      const btn = document.getElementById('copyBtn');
+      const original = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(()=> btn.textContent = original, 1500);
+    });
+  }
+
+  function downloadCode(){
+    const text = codeEl.innerText;
+    const blob = new Blob([text], {type: 'text/x-python'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'statistical_analysis_titanic.py';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function openRaw(){
+    const text = codeEl.innerText;
+    const w = window.open();
+    w.document.open();
+    w.document.write('<pre>' + escapeHtml(text) + '</pre>');
+    w.document.close();
+  }
+
+  function escapeHtml(unsafe) {
+    return unsafe.replace(/[&<>"']/g, m => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'
+    })[m]);
+  }
+</script>
+
+</body>
+</html>

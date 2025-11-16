@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Probability & Distributions — Python</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css">
+  <style>
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;max-width:1100px;margin:28px auto;padding:18px}
+    header{display:flex;align-items:center;gap:12px}
+    h1{font-size:22px;margin:0}
+    .controls{margin-top:12px;display:flex;gap:8px}
+    button{background:#2563eb;border:none;color:#fff;padding:8px 12px;border-radius:8px;cursor:pointer}
+    button.ghost{background:#111827;color:#fff;opacity:0.9}
+    pre{border-radius:8px;padding:16px;overflow:auto;background:#f8fafc;border:1px solid #e6eef6}
+    .note{margin-top:10px;color:#374151}
+    h2{margin-top:28px;}
+    table{border-collapse:collapse;width:100%;margin-top:10px}
+    th,td{border:1px solid #ddd;padding:8px;text-align:left}
+    th{background:#f3f4f6}
+    .small{font-size:13px;color:#4b5563}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Assignment No. 4 — Fundamentals of Probability & Distribution Concepts Using Python</h1>
+  </header>
+
+  <div class="controls">
+    <button id="copyBtn" onclick="copyCode()">Copy code</button>
+    <button id="downloadBtn" onclick="downloadCode()">Download .py</button>
+    <button id="openRawBtn" class="ghost" onclick="openRaw()">Open raw</button>
+  </div>
+
+  <p class="note">Tip: Save this HTML file locally and open it in a browser. Use the buttons above to copy or download the Python code shown below.</p>
+
+  <h2>📌 Aim</h2>
+  <p>To apply Python programming for understanding and computing key probability and distribution concepts such as event dependence, conditional probability, Bayes’s theorem, random variables, continuous distributions, and to simulate the Central Limit Theorem (CLT).</p>
+
+  <h2>📌 Objectives</h2>
+  <ul>
+    <li>Simulate and determine event dependence and independence.</li>
+    <li>Compute conditional probabilities using contingency tables.</li>
+    <li>Apply Bayes’s theorem for real-world problems.</li>
+    <li>Generate random variables and explore continuous distributions using Python.</li>
+    <li>Compute probabilities in a normal distribution.</li>
+    <li>Simulate the Central Limit Theorem (CLT) and observe distribution of sample means.</li>
+  </ul>
+
+  <h2>📌 Software & Tools Required</h2>
+  <ul>
+    <li>Python 3.11.0</li>
+    <li>Jupyter Notebook / Google Colab / VS Code</li>
+    <li>Python Libraries: pandas, NumPy, Matplotlib, seaborn, sklearn (where needed)</li>
+  </ul>
+
+  <h2>📌 Theory (Short)</h2>
+  <ul>
+    <li><b>Independence:</b> A and B independent if P(A∩B) = P(A)×P(B).</li>
+    <li><b>Conditional Probability:</b> P(A|B) = P(A∩B) / P(B).</li>
+    <li><b>Bayes’s Theorem:</b> P(A|B) = [P(B|A) × P(A)] / P(B).</li>
+    <li><b>Continuous Distributions:</b> Variables with infinite outcomes (e.g., normal distribution).</li>
+    <li><b>CLT:</b> Distribution of sample means tends toward normal as sample size increases.</li>
+  </ul>
+
+  <h2>📌 Procedure</h2>
+  <ol>
+    <li>Install required libraries.</li>
+    <li>Import libraries.</li>
+    <li>Simulate event dependence and independence.</li>
+    <li>Compute conditional probability using a contingency table.</li>
+    <li>Apply Bayes’s theorem.</li>
+    <li>Generate random variables and explore continuous distributions.</li>
+    <li>Simulate CLT and visualize sample means.</li>
+    <li>Interpret and document results.</li>
+  </ol>
+
+  <h2>📌 Python Code (Complete, commented)</h2>
+
+  <pre><code id="codeBlock" class="language-python">
+# Assignment 4: Probability & Distributions — Python Implementation
+# Libraries
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from scipy.stats import norm
+
+# 1) Event Dependence and Independence (Dice example)
+np.random.seed(0)
+n = 10000
+A = np.random.randint(1, 7, n)         # first dice
+B = np.random.randint(1, 7, n)         # second dice
+
+P_A = np.mean(A > 3)                   # event: first dice > 3
+P_B = np.mean(B % 2 == 0)              # event: second dice is even
+P_A_and_B = np.mean((A > 3) & (B % 2 == 0))
+P_A_given_B = P_A_and_B / P_B if P_B > 0 else np.nan
+
+print("P(A):", P_A)
+print("P(B):", P_B)
+print("P(A ∩ B):", P_A_and_B)
+print("P(A | B):", P_A_given_B)
+print("Independent check (P(A∩B) ≈ P(A)*P(B)):", np.isclose(P_A_and_B, P_A * P_B))
+
+# 2) Conditional Probability using Contingency Table
+# Example: students passing math vs English
+data = {'Passed Math': [30, 20],
+        'Failed Math': [10, 40]}
+table = pd.DataFrame(data, index=['Passed English', 'Failed English'])
+print("\nContingency Table:\n", table)
+
+# P(Passed Math | Passed English)
+P_PM_PE = table.loc['Passed English', 'Passed Math'] / table.loc['Passed English'].sum()
+print("P(Passed Math | Passed English):", P_PM_PE)
+
+# 3) Bayes's Theorem (Spam filter example)
+P_spam = 0.01
+P_not_spam = 1 - P_spam
+P_pos_given_spam = 0.99
+P_pos_given_not_spam = 0.05
+
+P_positive = (P_pos_given_spam * P_spam) + (P_pos_given_not_spam * P_not_spam)
+P_spam_given_positive = (P_pos_given_spam * P_spam) / P_positive
+print("\nP(Spam | Positive):", P_spam_given_positive)
+
+# (Optional) Venn/diagram note: can visualize with matplotlib_venn if installed.
+
+# 4) Random Variables & Continuous Distributions (Normal example)
+data = np.random.normal(loc=50, scale=10, size=10000)
+mean = np.mean(data)
+std_dev = np.std(data)
+prob_40_60 = np.mean((data > 40) & (data < 60))
+print("\nNormal Sample Mean:", mean)
+print("Normal Sample Std Dev:", std_dev)
+print("P(40 < X < 60):", prob_40_60)
+
+# Plot histogram + PDF overlay
+plt.figure(figsize=(8,4))
+sns.histplot(data, bins=50, stat='density', edgecolor='none', alpha=0.6)
+xmin, xmax = plt.xlim()
+x = np.linspace(xmin, xmax, 200)
+plt.plot(x, norm.pdf(x, mean, std_dev))
+plt.title("Histogram of Normal(50,10) sample with PDF")
+plt.xlabel("Value"); plt.ylabel("Density")
+plt.show()
+
+# 5) Central Limit Theorem (CLT) Simulation
+# Use an exponential population (non-normal)
+population = np.random.exponential(scale=2, size=100000)
+sample_size = 50
+num_samples = 2000
+sample_means = [np.mean(np.random.choice(population, sample_size)) for _ in range(num_samples)]
+
+print("\nPopulation mean (approx):", np.mean(population))
+print("Mean of sample means:", np.mean(sample_means))
+print("Std dev of sample means:", np.std(sample_means))
+
+# Visualize sample means distribution
+plt.figure(figsize=(8,4))
+sns.histplot(sample_means, bins=40, stat='density', kde=True, edgecolor='none')
+plt.title(f"Distribution of {num_samples} sample means (n={sample_size}) — CLT demonstration")
+plt.xlabel("Sample mean"); plt.ylabel("Density")
+plt.show()
+
+# END
+  </code></pre>
+
+  <h2>📌 Expected Outputs / Observations</h2>
+  <ul>
+    <li>Probabilities P(A), P(B), P(A∩B), P(A|B) and independence check.</li>
+    <li>Contingency table and conditional probability example.</li>
+    <li>Bayes result for spam given a positive test.</li>
+    <li>Histogram and probability estimate for a normal sample.</li>
+    <li>CLT demonstration: distribution of sample means approximates normal.</li>
+  </ul>
+
+  <h2>📌 Conclusion</h2>
+  <p>
+    The assignment demonstrates simulation & computation of probability fundamentals, application of Bayes’ theorem, generation and analysis of continuous random variables, and a CLT simulation showing that sample means trend towards normality even when the population is non-normal.
+  </p>
+
+  <h2>📌 Frequently Asked Questions (Viva) — with Answers</h2>
+  <ol>
+    <li>
+      <b>What is conditional probability?</b><br>
+      Conditional probability P(A|B) is the probability of A occurring given B has occurred and is computed as P(A∩B)/P(B).
+    </li><br>
+
+    <li>
+      <b>State Bayes’s Theorem.</b><br>
+      P(A|B) = [P(B|A) × P(A)] / P(B). It updates the probability of A given new evidence B.
+    </li><br>
+
+    <li>
+      <b>Define dependent and independent events.</b><br>
+      Two events are independent if P(A∩B) = P(A)×P(B). If not, they are dependent.
+    </li><br>
+
+    <li>
+      <b>What is a random variable?</b><br>
+      A random variable assigns numerical values to outcomes of a random process. It can be discrete or continuous.
+    </li><br>
+
+    <li>
+      <b>What is a continuous distribution? Give an example.</b><br>
+      A continuous distribution models variables that can take any value in an interval; example: Normal distribution N(μ,σ²).
+    </li><br>
+
+    <li>
+      <b>How did you generate random variables following a normal distribution?</b><br>
+      Using NumPy: <code>np.random.normal(loc=mean, scale=std, size=n)</code>.
+    </li><br>
+
+    <li>
+      <b>Why is CLT important in data science?</b><br>
+      CLT explains why sample means tend to be normally distributed, enabling use of normal-based inference and confidence intervals even when population distribution is unknown.
+    </li>
+  </ol>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+
+  <script>
+    const codeEl = document.getElementById('codeBlock');
+
+    function copyCode(){
+      const text = codeEl.innerText;
+      navigator.clipboard.writeText(text).then(()=>{
+        const btn = document.getElementById('copyBtn');
+        const original = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(()=> btn.textContent = original, 1500);
+      }).catch(()=> alert('Copy failed — select the code and press Ctrl/Cmd+C.'));
+    }
+
+    function downloadCode(){
+      const text = codeEl.innerText;
+      const blob = new Blob([text], {type: 'text/x-python'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'assignment4_probability_distributions.py';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function openRaw(){
+      const text = codeEl.innerText;
+      const w = window.open();
+      w.document.open();
+      w.document.write('<pre>' + escapeHtml(text) + '</pre>');
+      w.document.close();
+    }
+
+    function escapeHtml(unsafe) {
+      return unsafe.replace(/[&<>"']/g, function(m) {
+        return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'})[m];
+      });
+    }
+  </script>
+
+</body>
+</html>

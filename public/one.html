@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Data Science Lifecycle — Titanic Dataset</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css">
+  <style>
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;max-width:1100px;margin:28px auto;padding:18px}
+    header{display:flex;align-items:center;gap:12px}
+    h1{font-size:22px;margin:0}
+    .controls{margin-top:12px;display:flex;gap:8px}
+    button{background:#2563eb;border:none;color:#fff;padding:8px 12px;border-radius:8px;cursor:pointer}
+    button.ghost{background:#111827;color:#fff;opacity:0.9}
+    pre{border-radius:8px;padding:16px;overflow:auto}
+    .note{margin-top:10px;color:#374151}
+    h2{margin-top:32px;}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Data Science Lifecycle Implementation — Titanic Dataset</h1>
+  </header>
+
+  <div class="controls">
+    <button id="copyBtn" onclick="copyCode()">Copy code</button>
+    <button id="downloadBtn" onclick="downloadCode()">Download .py</button>
+    <button id="openRawBtn" class="ghost" onclick="openRaw()">Open raw</button>
+  </div>
+
+  <p class="note">Tip: Save this HTML file locally and open it anytime. You can download the Python code using the button above.</p>
+
+  <h2>📌 Problem Description</h2>
+  <p>
+    The goal of this experiment is to implement the Data Science Lifecycle using the Titanic dataset. 
+    The task includes loading the dataset, understanding its structure, classifying attributes based on measurement scales, 
+    and handling missing or inconsistent data using Python.
+  </p>
+
+  <h3>Objectives</h3>
+  <ul>
+    <li>Load and explore structured data</li>
+    <li>Classify dataset attributes using measurement scales</li>
+    <li>Preprocess the dataset by handling missing values</li>
+  </ul>
+
+  <h3>Tools Required</h3>
+  <ul>
+    <li>Python 3.x</li>
+    <li>Jupyter Notebook</li>
+    <li>pandas, numpy libraries</li>
+    <li>Titanic dataset (Kaggle)</li>
+  </ul>
+
+  <h3>Data Science Lifecycle Steps Used</h3>
+  <ol>
+    <li>Data Collection</li>
+    <li>Data Understanding</li>
+    <li>Data Preparation</li>
+    <li>Evaluation</li>
+  </ol>
+
+  <h2>📌 Python Code</h2>
+
+  <pre><code id="codeBlock" class="language-python">
+# Step 1: Import Required Libraries
+import pandas as pd
+import numpy as np
+
+# Step 2: Load the Dataset
+df = pd.read_csv("titanic.csv")
+print("Dataset Loaded Successfully")
+
+# Step 3: View Top Records
+print("\nTop Records:")
+print(df.head())
+
+# Step 4: Analyze Data Types
+print("\nDataset Info:")
+print(df.info())
+
+# Step 5: Classify Measurement Scales (manual step demonstration printed)
+measurement_scale = {
+    "PassengerId": "Ratio",
+    "Survived": "Nominal",
+    "Pclass": "Ordinal",
+    "Name": "Nominal",
+    "Sex": "Nominal",
+    "Age": "Ratio",
+    "SibSp": "Ratio",
+    "Parch": "Ratio",
+    "Ticket": "Nominal",
+    "Fare": "Ratio",
+    "Cabin": "Nominal",
+    "Embarked": "Nominal"
+}
+print("\nMeasurement Scale Classification:")
+for col, scale in measurement_scale.items():
+    print(f"{col}: {scale}")
+
+# Step 6: Check Missing Values
+print("\nMissing Values Before Cleaning:")
+print(df.isnull().sum())
+
+# Step 7: Handle Missing Data
+df["Age"].fillna(df["Age"].median(), inplace=True)
+df["Embarked"].fillna(df["Embarked"].mode()[0], inplace=True)
+df.drop(columns=["Cabin"], inplace=True)
+
+print("\nMissing Values After Cleaning:")
+print(df.isnull().sum())
+
+# Step 8: Convert Categorical Types
+df["Sex"] = df["Sex"].astype("category")
+df["Embarked"] = df["Embarked"].astype("category")
+df["Pclass"] = df["Pclass"].astype("category")
+
+print("\nUpdated Data Types:")
+print(df.dtypes)
+
+print("\nData Preprocessing Completed Successfully.")
+  </code></pre>
+
+  <h2>📌 Viva Questions</h2>
+  <ol>
+    <li>What is the difference between nominal and ordinal data?</li>
+    <li>Why is the median used to fill missing values in the Age column?</li>
+    <li>Why did we drop the Cabin column instead of filling it?</li>
+    <li>What are different methods of handling missing data?</li>
+    <li>How can structured data be converted into unstructured data?</li>
+  </ol>
+
+  <h2>📌 Viva Question Answers</h2>
+
+  <ol>
+    <li>
+      <strong>What is the difference between nominal and ordinal data?</strong><br>
+      Nominal data represents categories with no natural order (e.g., Sex, Embarked).<br>
+      Ordinal data represents categories with a meaningful order, but the difference between levels is not measurable (e.g., Pclass).
+    </li>
+    <br>
+
+    <li>
+      <strong>Why is the median used to fill missing values in the Age column?</strong><br>
+      The Age column contains outliers. The median is not affected by extreme values and gives a more accurate estimate for skewed data.
+    </li>
+    <br>
+
+    <li>
+      <strong>Why did we drop the Cabin column instead of filling it?</strong><br>
+      More than 75% of Cabin values are missing. Filling it would introduce bias, and the column adds little useful information. Therefore, dropping it is the best approach.
+    </li>
+    <br>
+
+    <li>
+      <strong>What are different methods of handling missing data?</strong><br>
+      <ul>
+        <li><strong>Deletion:</strong> Removing rows or columns with missing values.</li>
+        <li><strong>Imputation:</strong> Filling using mean, median, mode, forward fill, backward fill, interpolation.</li>
+        <li><strong>Model-Based:</strong> Using KNN, regression, or predictive models.</li>
+        <li><strong>Advanced Techniques:</strong> Multiple imputation.</li>
+      </ul>
+    </li>
+    <br>
+
+    <li>
+      <strong>How can structured data be converted into unstructured data?</strong><br>
+      Structured tables can be transformed into free-form text reports, images, audio, or descriptions.  
+      Example: Converting Titanic passenger rows into a text summary makes the data unstructured.
+    </li>
+  </ol>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+
+  <script>
+    const codeEl = document.getElementById('codeBlock');
+
+    function copyCode(){
+      const text = codeEl.innerText;
+      navigator.clipboard.writeText(text).then(()=>{
+        const btn = document.getElementById('copyBtn');
+        const original = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(()=> btn.textContent = original, 1500);
+      }).catch(err=>{
+        alert('Copy failed. You can select code manually (Ctrl/Cmd+C).');
+      });
+    }
+
+    function downloadCode(){
+      const text = codeEl.innerText;
+      const blob = new Blob([text], {type: 'text/x-python'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'titanic_datascience_lifecycle.py';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function openRaw(){
+      const text = codeEl.innerText;
+      const w = window.open();
+      w.document.open();
+      w.document.write('<pre>' + escapeHtml(text) + '</pre>');
+      w.document.close();
+    }
+
+    function escapeHtml(unsafe) {
+      return unsafe.replace(/[&<>"']/g, function(m) {
+        return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#039;'})[m];
+      });
+    }
+  </script>
+
+</body>
+</html>

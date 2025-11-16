@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lab Assignment 7 — PCA on Iris Dataset</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css">
+  <style>
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;max-width:1100px;margin:28px auto;padding:18px}
+    header{display:flex;align-items:center;gap:12px}
+    h1{font-size:22px;margin:0}
+    .controls{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+    button{background:#2563eb;border:none;color:#fff;padding:8px 12px;border-radius:8px;cursor:pointer}
+    button.ghost{background:#111827;color:#fff;opacity:0.9}
+    pre{border-radius:8px;padding:16px;overflow:auto;background:#f8fafc;border:1px solid #e6eef6}
+    .note{margin-top:10px;color:#374151}
+    h2{margin-top:28px;}
+    table{border-collapse:collapse;width:100%;margin-top:10px}
+    th,td{border:1px solid #ddd;padding:8px;text-align:left}
+    th{background:#f3f4f6}
+    code.inline{background:#f3f4f6;padding:2px 6px;border-radius:6px;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Segoe UI Mono", monospace}
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Lab Assignment No. 7 — Dimensionality Reduction using PCA (Iris)</h1>
+  </header>
+
+  <div class="controls">
+    <button id="copyBtn" onclick="copyCode()">Copy code</button>
+    <button id="downloadBtn" onclick="downloadCode()">Download .py</button>
+    <button id="openRawBtn" class="ghost" onclick="openRaw()">Open raw</button>
+  </div>
+
+  <p class="note">Tip: Save this HTML file locally. Use the buttons to copy the Python script, download it as <code class="inline">pca_iris_lab7.py</code>, or view the raw code in a new tab.</p>
+
+  <h2>📌 Title</h2>
+  <p><strong>Implement Dimensionality Reduction using Principal Component Analysis (PCA) on the Iris dataset</strong></p>
+
+  <h2>📌 Aim</h2>
+  <p>Reduce the Iris dataset from 4-dimensional feature space to 2 dimensions using PCA, visualize the three species in reduced space, and evaluate variance retention after dimensionality reduction.</p>
+
+  <h2>📌 Objectives</h2>
+  <ul>
+    <li>Perform PCA to reduce dimensions.</li>
+    <li>Visualize Iris species in 2D and 3D principal component space.</li>
+    <li>Compute explained variance (scree and cumulative plots) to assess information retained.</li>
+    <li>Interpret separation between classes after reduction.</li>
+  </ul>
+
+  <h2>📌 Tools & Libraries</h2>
+  <ul>
+    <li>Python 3.x</li>
+    <li>numpy, pandas, matplotlib, seaborn</li>
+    <li>scikit-learn: load_iris, StandardScaler, PCA</li>
+  </ul>
+
+  <h2>📌 Theory (Short)</h2>
+  <p>
+    PCA finds orthogonal directions (principal components) that capture maximal variance in the data. After centering and scaling, PCA either via eigen-decomposition of the covariance matrix or SVD produces eigenvectors (directions) and eigenvalues (variance explained). Projecting data onto the first few PCs reduces dimensionality while preserving most variance.
+  </p>
+
+  <h2>📌 Algorithm / Procedure</h2>
+  <ol>
+    <li>Import necessary libraries.</li>
+    <li>Load the Iris dataset and examine shape & features.</li>
+    <li>Standardize features (zero mean, unit variance).</li>
+    <li>Fit PCA for 2 and 3 components and transform data.</li>
+    <li>Plot 2D PCA scatter colored by species.</li>
+    <li>Plot 3D PCA scatter (PC1, PC2, PC3).</li>
+    <li>Fit PCA on all components, plot explained variance (scree) and cumulative variance.</li>
+    <li>Interpret variance retention and class separation visually.</li>
+  </ol>
+
+  <h2>📌 Python Code (copy & run in Jupyter)</h2>
+
+  <pre><code id="codeBlock" class="language-python">
+# PCA on Iris dataset — Lab Assignment 7
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
+import seaborn as sns
+from sklearn.datasets import load_iris
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+
+sns.set(style="whitegrid", context="notebook")
+
+# -------------------------
+# Step 1 — Load the Iris dataset
+# -------------------------
+iris = load_iris()
+X = iris.data               # shape (150, 4)
+y = iris.target             # 0,1,2
+feature_names = iris.feature_names
+target_names = iris.target_names
+
+df = pd.DataFrame(X, columns=feature_names)
+df['species'] = pd.Categorical.from_codes(y, target_names)
+
+print("Data shape:", df.shape)
+print(df.head())
+
+# -------------------------
+# Step 2 — Standardize features
+# -------------------------
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# -------------------------
+# Step 3 — PCA to 2 components (for 2D visualization)
+# -------------------------
+pca2 = PCA(n_components=2)
+X_pca2 = pca2.fit_transform(X_scaled)
+
+df_pca2 = pd.DataFrame(X_pca2, columns=['PC1', 'PC2'])
+df_pca2['species'] = df['species']
+
+print("\nExplained variance ratio (2 PCs):", pca2.explained_variance_ratio_)
+print("Total variance explained by 2 PCs:", pca2.explained_variance_ratio_.sum())
+
+# 2D scatter plot
+plt.figure(figsize=(8,6))
+palette = sns.color_palette("bright", len(target_names))
+for i, species in enumerate(target_names):
+    ix = df_pca2['species'] == species
+    plt.scatter(df_pca2.loc[ix, 'PC1'], df_pca2.loc[ix, 'PC2'],
+                label=species, alpha=0.8, s=60)
+plt.xlabel('Principal Component 1')
+plt.ylabel('Principal Component 2')
+plt.title('PCA (2 components) — Iris')
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+
+# -------------------------
+# Step 4 — PCA to 3 components (for 3D visualization)
+# -------------------------
+pca3 = PCA(n_components=3)
+X_pca3 = pca3.fit_transform(X_scaled)
+
+df_pca3 = pd.DataFrame(X_pca3, columns=['PC1','PC2','PC3'])
+df_pca3['species'] = df['species']
+
+fig = plt.figure(figsize=(10,8))
+ax = fig.add_subplot(111, projection='3d')
+colors = palette
+for i, species in enumerate(target_names):
+    ix = df_pca3['species'] == species
+    ax.scatter(df_pca3.loc[ix, 'PC1'], df_pca3.loc[ix, 'PC2'], df_pca3.loc[ix, 'PC3'],
+               label=species, s=50, alpha=0.8)
+ax.set_xlabel('PC1'); ax.set_ylabel('PC2'); ax.set_zlabel('PC3')
+ax.set_title('PCA (3 components) — Iris (3D)')
+ax.legend()
+plt.tight_layout()
+plt.show()
+
+# -------------------------
+# Step 5 — Full PCA (all components) & Scree Plot
+# -------------------------
+pca_full = PCA().fit(X_scaled)
+explained_variance = pca_full.explained_variance_ratio_
+
+# Scree plot
+plt.figure(figsize=(8,5))
+components = np.arange(1, len(explained_variance)+1)
+plt.bar(components, explained_variance, alpha=0.7)
+plt.xlabel('Principal Component')
+plt.ylabel('Explained Variance Ratio')
+plt.title('Scree Plot — Iris')
+plt.xticks(components)
+plt.grid(True, axis='y', linestyle='--', alpha=0.5)
+plt.tight_layout()
+plt.show()
+
+# Cumulative explained variance
+cumulative_variance = np.cumsum(explained_variance)
+plt.figure(figsize=(8,5))
+plt.plot(components, cumulative_variance, marker='o', linestyle='--')
+plt.xlabel('Number of Components')
+plt.ylabel('Cumulative Explained Variance')
+plt.title('Cumulative Explained Variance — Iris')
+plt.xticks(components)
+plt.axhline(y=0.90, color='r', linestyle='--', label='90% threshold')
+for i, v in enumerate(cumulative_variance, start=1):
+    plt.text(i, v+0.02, f"{v:.2f}", ha='center')
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+
+# Print numeric values for clarity
+print("\nExplained variance ratio (all components):", np.round(explained_variance, 4))
+print("Cumulative explained variance:", np.round(cumulative_variance, 4))
+
+# -------------------------
+# Step 6 — Interpretation notes (printable)
+# -------------------------
+print("\nInterpretation:")
+print("- PC1 captures the largest variance, followed by PC2, etc.")
+print("- Check the 2D scatter: how well classes separate along PC1/PC2.")
+print("- Use cumulative variance to decide how many components to keep.")
+  </code></pre>
+
+  <h2>📌 Outputs to include in Lab Report</h2>
+  <ul>
+    <li>df.head() and shape of original data</li>
+    <li>Explained variance ratio for first 2 PCs and total variance explained</li>
+    <li>2D PCA scatter plot (colored by species)</li>
+    <li>3D PCA scatter plot (PC1, PC2, PC3)</li>
+    <li>Scree plot and cumulative explained variance plot</li>
+    <li>Numeric table of explained variance ratios</li>
+  </ul>
+
+  <h2>📌 Results / Observations</h2>
+  <ul>
+    <li>PCA reduces dimensions while retaining most variance. For Iris, the first two PCs usually retain &gt;90% variance (typical result: ~0.73 and ~0.23 for PC1 & PC2 respectively — ~96% total), so 2D projection is often sufficient for visualization.</li>
+    <li>Species (setosa) typically separates well; versicolor & virginica may show overlap in PC1/PC2 but can be better separated in higher components.</li>
+    <li>Scree and cumulative plots help decide number of components to retain (e.g., choose smallest k with cumulative_variance ≥ 0.90).</li>
+  </ul>
+
+  <h2>📌 Viva Questions & Answers</h2>
+  <ol>
+    <li>
+      <b>Q: What is PCA and why do we use it?</b><br>
+      <b>A:</b> PCA (Principal Component Analysis) is an unsupervised linear technique that finds orthogonal directions (principal components) capturing maximum variance. We use it for dimensionality reduction, visualization, noise reduction and to mitigate multicollinearity.
+    </li><br>
+
+    <li>
+      <b>Q: Why standardize data before PCA?</b><br>
+      <b>A:</b> PCA is scale-sensitive because it uses variance. Standardizing (zero mean, unit variance) ensures features with larger numeric ranges do not dominate the principal components.
+    </li><br>
+
+    <li>
+      <b>Q: What does the explained variance ratio mean?</b><br>
+      <b>A:</b> It is the proportion of the dataset's total variance captured by each principal component. Higher ratios mean that component explains more of the variability.
+    </li><br>
+
+    <li>
+      <b>Q: How many components should you keep?</b><br>
+      <b>A:</b> Keep enough components to capture the desired cumulative variance (commonly 90–95%). Use the scree plot and cumulative variance to choose the elbow/k where added components contribute negligibly.
+    </li><br>
+
+    <li>
+      <b>Q: Can PCA separate classes?</b><br>
+      <b>A:</b> PCA is unsupervised and maximizes variance, not class separation. Often class structure aligns with variance directions (as with Iris setosa) but PCA doesn't guarantee optimal separation for classification tasks.
+    </li><br>
+
+    <li>
+      <b>Q: What is the relation between PCA and SVD?</b><br>
+      <b>A:</b> PCA can be computed via Singular Value Decomposition (SVD) of the centered data matrix. Eigenvectors of the covariance matrix correspond to left singular vectors; singular values relate to explained variances.
+    </li>
+  </ol>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+
+  <script>
+    const codeEl = document.getElementById('codeBlock');
+
+    function copyCode(){
+      const text = codeEl.innerText;
+      navigator.clipboard.writeText(text).then(()=>{
+        const btn = document.getElementById('copyBtn');
+        const original = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(()=> btn.textContent = original, 1500);
+      }).catch(()=> alert('Copy failed — select the code and press Ctrl/Cmd+C.'));
+    }
+
+    function downloadCode(){
+      const text = codeEl.innerText;
+      const blob = new Blob([text], {type: 'text/x-python'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'pca_iris_lab7.py';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function openRaw(){
+      const text = codeEl.innerText;
+      const w = window.open();
+      w.document.open();
+      w.document.write('<pre>' + escapeHtml(text) + '</pre>');
+      w.document.close();
+    }
+
+    function escapeHtml(unsafe) {
+      return unsafe.replace(/[&<>"']/g, function(m) {
+        return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'})[m];
+      });
+    }
+  </script>
+
+</body>
+</html>
